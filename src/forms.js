@@ -5,12 +5,15 @@ document.querySelectorAll("form.w-form").forEach(function (f) {
     var msg = f.querySelector(".w-msg"), btn = f.querySelector("button");
     if (f._gotcha && f._gotcha.value) return;
     if (!f.email.checkValidity()) { f.email.reportValidity(); return; }
-    btn.disabled = true;
+    btn.disabled = true; msg.classList.remove("err");
+    var vv = window.owSending ? window.owSending(msg) : null;
     fetch(f.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) })
       .then(function (r) {
-        if (!r.ok) throw 0; f.classList.add("done");
-        try { window.goatcounter.count({ path: "lista-espera-" + ((f._subject && f._subject.value.split("·").pop().trim()) || "general").toLowerCase().replace(/[^a-z0-9]+/g, "-"), title: "Lista de espera", event: true }); } catch (e) {} msg.textContent = f.dataset.ok; f.email.value = ""; })
-      .catch(function () { btn.disabled = false; msg.textContent = f.dataset.err; msg.classList.add("err"); });
+        if (!r.ok) throw 0;
+        try { window.goatcounter.count({ path: "lista-espera-" + ((f._subject && f._subject.value.split("·").pop().trim()) || "general").toLowerCase().replace(/[^a-z0-9]+/g, "-"), title: "Lista de espera", event: true }); } catch (e) {}
+        var fin = function () { f.classList.add("done"); msg.textContent = f.dataset.ok; f.email.value = ""; };
+        if (vv) { vv.done(); setTimeout(fin, 450); } else fin(); })
+      .catch(function () { if (vv) vv.stop(); btn.disabled = false; msg.textContent = f.dataset.err; msg.classList.add("err"); });
   });
 });
 
@@ -32,12 +35,15 @@ document.querySelectorAll("form.moto-form").forEach(function (f) {
     if (!moto) { msg.textContent = f.dataset.pick; msg.classList.add("err"); return; }
     if (f.email.value && !f.email.checkValidity()) { f.email.reportValidity(); return; }
     f._subject.value = "Moto · " + moto;
-    btn.disabled = true;
+    btn.disabled = true; msg.classList.remove("err");
+    var vv = window.owSending ? window.owSending(msg) : null;
     fetch(f.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) })
       .then(function (r) {
-        if (!r.ok) throw 0; f.classList.add("done"); msg.classList.remove("err"); msg.textContent = f.dataset.ok;
+        if (!r.ok) throw 0;
         try { window.goatcounter.count({ path: "moto-" + moto.toLowerCase().replace(/[^a-z0-9]+/g, "-"), title: "Voto de moto", event: true }); } catch (e) {}
+        var fin = function () { f.classList.add("done"); msg.textContent = f.dataset.ok; };
+        if (vv) { vv.done(); setTimeout(fin, 450); } else fin();
       })
-      .catch(function () { btn.disabled = false; msg.textContent = f.dataset.err; msg.classList.add("err"); });
+      .catch(function () { if (vv) vv.stop(); btn.disabled = false; msg.textContent = f.dataset.err; msg.classList.add("err"); });
   });
 });

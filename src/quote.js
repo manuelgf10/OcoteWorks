@@ -503,6 +503,7 @@ const T = {
     const mailto = () => { location.href = `mailto:${C.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${t.mail.hello}\n\n${t.mail.intro}\n\n` + summary)}`; };
     if (fm._gotcha && fm._gotcha.value) return;            // bot
     const label = btn.innerHTML; btn.disabled = true; btn.textContent = t.send.sending; msg.textContent = ""; msg.className = "q-msg";
+    const vv = window.owSending ? window.owSending(msg, true) : null;  // el botón ya dice «Enviando…»
     // Envío como formulario normal, con campos cortos y SIN montos ni URLs completas:
     // probado el 9-nov-2026, el filtro anti-spam de Formspree retiene las solicitudes que llevan cantidades en $.
     // La estimación se recupera abriendo ocoteworks.com/es/cotizar/#<config>.
@@ -514,6 +515,9 @@ const T = {
     const body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v));
     fetch(C.formspree, { method: "POST", headers: { "Accept": "application/json" }, body }).then(res => {
       if (!res.ok) throw new Error(res.status);
+      if (vv) vv.done();
+      return new Promise(ok => setTimeout(ok, vv ? 450 : 0));
+    }).then(() => {
       const box = document.getElementById("q-send");
       box.classList.add("q-sent");
       try { window.goatcounter.count({ path: "cotizador-enviado", title: "Cotizador enviado · " + data.complexity, event: true }); } catch (e) {}
@@ -521,6 +525,7 @@ const T = {
         `<button type="button" class="btn ghost" onclick="location.reload()">${t.send.okNew}</button></div>`;
       const ok = box.querySelector(".q-ok"); ok.focus({ preventScroll: true }); box.scrollIntoView({ behavior: "smooth", block: "center" });
     }).catch(() => {
+      if (vv) vv.stop();
       btn.disabled = false; btn.innerHTML = label;
       msg.innerHTML = `${t.send.fail} <a href="mailto:${C.email}">${C.email}</a>.`; msg.className = "q-msg err";
       setTimeout(mailto, 1200);

@@ -1312,3 +1312,20 @@ details[open]>summary .a-more::after{transform:rotate(0)}
 @media (max-width:600px){.a-tl summary,.a-tl .a-row{grid-template-columns:minmax(0,1fr) 20px;grid-template-areas:"yr more" "org more" "role more"}.a-tl details p{margin-left:0}
   .a-story .a-award{grid-template-columns:1fr}.a-chiprow{grid-template-columns:1fr;gap:10px}}
 @media (prefers-reduced-motion:reduce){.a-more::before,.a-more::after{transition:none}}
+
+/* Vernier de espera (owVernier en motion.js) */
+.owv{display:inline-flex;align-items:center;gap:12px;color:currentColor;vertical-align:middle}
+.owv svg{width:132px;height:auto;overflow:visible;flex:none}
+.owv-big{flex-direction:column;gap:10px}
+.owv-big svg{width:min(240px,60vw)}
+.owv-ln{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+.owv-tk{stroke-width:.8}
+.owv-sl{transition:transform .2s cubic-bezier(.3,.7,.2,1)}
+.owv-ref{stroke:var(--ocote);stroke-width:1;stroke-dasharray:2 2.5}
+.owv-txt{display:flex;flex-direction:column;gap:2px;font:400 12px/1.2 var(--mono);letter-spacing:.06em}
+.owv-big .owv-txt{align-items:center}
+.owv-mm{font-weight:400;font-variant-numeric:tabular-nums}
+.owv-lb{opacity:.75}
+.owv-done .owv-ref{stroke:var(--cempasuchil)}
+@media (max-width:480px){.owv svg{width:110px}.owv:not(.owv-big) .owv-tk{display:none}}
+@media (prefers-reduced-motion:reduce){.owv-sl{transition:none}}

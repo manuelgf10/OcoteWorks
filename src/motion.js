@@ -301,3 +301,51 @@
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
   items.forEach(function (el) { io.observe(el); });
 })();
+
+/* Vernier de espera (29 nov 2026): la quijada se abre conforme avanza la carga.
+   owVernier(texto, grande) → { el, set(0..1), auto(), done(texto), stop() }.
+   Se usa en el visor 3D (progreso real de model-viewer) y en los formularios (progreso simulado hasta que responde Formspree). */
+window.owVernier = function (label, big) {
+  var NS = "http://www.w3.org/2000/svg", MAX = 40, PX = 3.5;
+  var el = document.createElement("span");
+  el.className = "owv" + (big ? " owv-big" : "");
+  el.setAttribute("role", "progressbar"); el.setAttribute("aria-valuemin", "0"); el.setAttribute("aria-valuemax", "100");
+  if (label) el.setAttribute("aria-label", label);
+  var ticks = "";
+  for (var x = 18, i = 0; x <= 192; x += 3.5, i++) ticks += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="14" y2="' + (i % 10 === 0 ? 21 : i % 5 === 0 ? 19 : 17) + '"/>';
+  var vt = "";
+  for (var j = 0; j <= 10; j++) { var vx = 21 + j * 3.15; vt += '<line x1="' + vx.toFixed(1) + '" x2="' + vx.toFixed(1) + '" y1="30" y2="' + (j % 5 === 0 ? 24 : 26.5) + '"/>'; }
+  el.innerHTML =
+    '<svg viewBox="0 0 200 62" aria-hidden="true" focusable="false">' +
+    '<g class="owv-ln"><path d="M4 2H14V14H4Z"/><rect x="4" y="14" width="192" height="12"/><path d="M4 26H18V52L11 60L4 52Z"/><g class="owv-tk">' + ticks + '</g></g>' +
+    '<g class="owv-sl"><g class="owv-ln"><path d="M18 26H30V54L24 60L18 53Z"/><path d="M18 2H22V10H18Z"/><rect x="18" y="10" width="38" height="20" class="owv-body"/><circle cx="40" cy="36" r="4"/><g class="owv-tk">' + vt + '</g></g>' +
+    '<path class="owv-ref" d="M18 2V60"/></g></svg>' +
+    '<span class="owv-txt"><b class="owv-mm">00.00 mm</b>' + (label ? '<span class="owv-lb"></span>' : "") + "</span>";
+  if (label) el.querySelector(".owv-lb").textContent = label;
+  var sl = el.querySelector(".owv-sl"), mmEl = el.querySelector(".owv-mm"), cur = 0, timer = null;
+  var set = function (p) {
+    p = Math.max(cur, Math.min(1, p || 0)); cur = p;
+    var mm = p * MAX;
+    sl.style.transform = "translateX(" + (mm * PX).toFixed(1) + "px)";
+    mmEl.textContent = (mm < 10 ? "0" : "") + mm.toFixed(2) + " mm";
+    el.setAttribute("aria-valuenow", Math.round(p * 100));
+  };
+  var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
+  return {
+    el: el, set: set, stop: stop,
+    label: function (t) { var lb = el.querySelector(".owv-lb"); if (lb) lb.textContent = t; },
+    reset: function () { stop(); cur = 0; set(0); el.classList.remove("owv-done"); },
+    // sin progreso real: avanza a jalones y se acerca a 90 % sin llegar
+    auto: function () { stop(); timer = setInterval(function () { set(cur + (0.9 - cur) * (0.08 + Math.random() * 0.12)); }, 140); },
+    done: function (t) { stop(); set(1); el.classList.add("owv-done"); if (t) mmEl.textContent = t; }
+  };
+};
+
+/* Formularios: pone un vernier chico en el mensaje mientras Formspree responde. */
+window.owSending = function (msg, quiet) {
+  if (!window.owVernier || !msg) return null;
+  var es = (document.documentElement.lang || "").indexOf("es") === 0;
+  var v = window.owVernier(quiet ? "" : (es ? "Enviando…" : "Sending…"));
+  msg.textContent = ""; msg.appendChild(v.el); v.auto();
+  return v;
+};

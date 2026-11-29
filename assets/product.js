@@ -37,7 +37,11 @@
       "environment-image": "neutral", "interaction-prompt": "none" };
     Object.keys(attrs).forEach(function (k) { mv.setAttribute(k, attrs[k]); });
     mv.innerHTML = '<button slot="ar-button" class="pd-ar" type="button">' + d.ar + '</button>' +
-      '<div slot="progress-bar" class="pd-3d-load">' + d.load + '</div>';
+      '<div slot="progress-bar" class="pd-3d-load"></div>';
+    // Vernier de espera: la quijada se abre con el progreso real de descarga del modelo.
+    var vv = window.owVernier ? window.owVernier(d.load, true) : null, ld = mv.querySelector(".pd-3d-load");
+    if (vv) ld.appendChild(vv.el); else ld.textContent = d.load;
+    mv.addEventListener("progress", function (e) { if (vv && e.detail) vv.set(Math.min(0.94, e.detail.totalProgress)); });
     // Puntos de información: número sobre el modelo + barra inferior con el texto.
     var hs = []; try { hs = JSON.parse(d.hs || "[]"); } catch (e) {}
     hs.forEach(function (h, i) {
@@ -63,7 +67,10 @@
       bar.querySelector("strong").textContent = h.t; bar.querySelector("em").textContent = h.d;
       bar.hidden = false;
     };
-    mv.addEventListener("load", function () { mv.querySelector(".pd-3d-load").hidden = true; paint(); });
+    mv.addEventListener("load", function () {
+      if (vv) vv.done(); paint();
+      setTimeout(function () { mv.querySelector(".pd-3d-load").hidden = true; }, vv ? 420 : 0);
+    });
     // Vista "En la moto" (prueba): cambia el modelo por el rack montado en la moto en clay; sin puntos ni AR.
     if (d.moto) {
       var base = { src: d["3d"], target: "auto auto auto", orbit: attrs["camera-orbit"], min: attrs["min-camera-orbit"], max: attrs["max-camera-orbit"] };
@@ -78,7 +85,8 @@
         if (on) mv.removeAttribute("ar"); else mv.setAttribute("ar", "");
         active = -1; mv.querySelectorAll(".pd-hs").forEach(function (b) { b.classList.remove("on"); });
         var bar = mv.parentNode && mv.parentNode.querySelector(".pd-3d-info"); if (bar) bar.hidden = true;
-        load.textContent = on ? d.motoLoad : d.load; load.hidden = false;
+        if (vv) { vv.reset(); vv.label(on ? d.motoLoad : d.load); } else load.textContent = on ? d.motoLoad : d.load;
+        load.hidden = false;
         mv.setAttribute("min-camera-orbit", m.min); mv.setAttribute("max-camera-orbit", m.max);
         mv.setAttribute("camera-target", m.target); mv.setAttribute("camera-orbit", m.orbit);
         mv.src = m.src;
@@ -208,14 +216,18 @@
       if (form._gotcha.value) return;
       if (!form.email.checkValidity()) { form.email.reportValidity(); return; }
       btn.disabled = true; msg.textContent = ""; msg.classList.remove("err");
+      var vv = window.owSending ? window.owSending(msg) : null;
       fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) })
         .then(function (r) {
           if (!r.ok) throw 0;
-          form.classList.add("done");
           ev("lista-" + slug + "-" + key(), "Se anota · " + code + " · " + form.variant.value + " · " + form.quantity.value);
-          msg.textContent = form.dataset.ok.replace("{code}", form.dataset.code).replace("{variant}", form.variant.value);
+          var fin = function () {
+            form.classList.add("done");
+            msg.textContent = form.dataset.ok.replace("{code}", form.dataset.code).replace("{variant}", form.variant.value);
+          };
+          if (vv) { vv.done(); setTimeout(fin, 450); } else fin();
         })
-        .catch(function () { btn.disabled = false; msg.textContent = form.dataset.err; msg.classList.add("err"); });
+        .catch(function () { if (vv) vv.stop(); btn.disabled = false; msg.textContent = form.dataset.err; msg.classList.add("err"); });
     });
   }
 })();
