@@ -349,3 +349,35 @@ window.owSending = function (msg, quiet) {
   msg.textContent = ""; msg.appendChild(v.el); v.auto();
   return v;
 };
+
+/* Puertas del taller (29 nov 2026): al abrir "Workshop" se cierran dos puertas corredizas con el logo opaco
+   y el vernier mide mientras carga taller.ocoteworks.com (allá se vuelven a abrir). */
+(function () {
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-ow-doors]");
+    if (!a || reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    var es = (document.documentElement.lang || "").indexOf("es") === 0, url = a.href;
+    var logo = '<img src="/assets/logo-marfil.svg" alt="" width="560" height="397">';
+    var d = document.createElement("div");
+    d.className = "owd is-open"; d.setAttribute("aria-hidden", "true");
+    d.innerHTML = '<div class="owd-rail"></div>' +
+      '<div class="owd-door owd-l"><span class="owd-tag">OcoteWorks · Workshop</span><div class="owd-logo">' + logo + '</div></div>' +
+      '<div class="owd-door owd-r"><span class="owd-tag">Monterrey · MX</span><div class="owd-logo">' + logo + '</div></div>' +
+      '<div class="owd-mid"></div>';
+    document.body.appendChild(d); document.documentElement.classList.add("owd-lock");
+    void d.offsetWidth; d.classList.remove("is-open");
+    setTimeout(function () {
+      d.classList.add("thud");
+      if (window.owVernier) { var v = window.owVernier(es ? "Abriendo el taller" : "Opening the workshop", true); d.querySelector(".owd-mid").appendChild(v.el); v.auto(); }
+      d.classList.add("show-mid");
+    }, 820);
+    setTimeout(function () { location.href = url; }, 1300);
+  });
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    document.querySelectorAll(".owd").forEach(function (n) { n.remove(); });
+    document.documentElement.classList.remove("owd-lock");
+  });
+})();

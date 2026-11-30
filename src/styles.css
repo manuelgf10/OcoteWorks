@@ -1329,3 +1329,40 @@ details[open]>summary .a-more::after{transform:rotate(0)}
 .owv-done .owv-ref{stroke:var(--cempasuchil)}
 @media (max-width:480px){.owv svg{width:110px}.owv:not(.owv-big) .owv-tk{display:none}}
 @media (prefers-reduced-motion:reduce){.owv-sl{transition:none}}
+
+/* ---------- puertas corredizas del taller (Workshop) ---------- */
+.owd{position:fixed;inset:0;z-index:2000;overflow:hidden;pointer-events:all;--owd-c:#17171a;--owd-m:#f4ead7}
+.owd-door{position:absolute;top:0;bottom:0;width:50.5%;overflow:hidden;background-color:var(--owd-c);
+  background-image:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 78%,rgba(0,0,0,.5)),
+    repeating-linear-gradient(90deg,rgba(244,234,215,.045) 0 2px,rgba(0,0,0,0) 2px 34px,rgba(0,0,0,.35) 34px 36px);
+  transition:transform .8s cubic-bezier(.7,0,.25,1);will-change:transform}
+.owd-l{left:0;box-shadow:inset -3px 0 0 #0b0b0d}
+.owd-r{right:0;box-shadow:inset 3px 0 0 #0b0b0d}
+.owd.is-open .owd-l{transform:translateX(-101%)}
+.owd.is-open .owd-r{transform:translateX(101%)}
+/* logo opaco partido entre las dos hojas */
+.owd-logo{position:absolute;top:50%;width:100vw;display:flex;justify-content:center;transform:translateY(-62%);pointer-events:none;color:var(--owd-m)}
+.owd-l .owd-logo{left:0}
+.owd-r .owd-logo{right:0}
+.owd-logo img,.owd-logo svg{width:min(64vw,560px);height:auto;opacity:.14}
+/* jaladeras y riel */
+.owd-door::after{content:"";position:absolute;top:calc(50% - 80px);height:160px;width:12px;border-radius:6px;background:linear-gradient(90deg,#2e2e33,#4a4a50 50%,#2e2e33);box-shadow:0 2px 0 #0b0b0d}
+.owd-l::after{right:26px}
+.owd-r::after{left:26px}
+.owd-rail{position:absolute;left:0;right:0;top:0;height:16px;background:#232327;border-bottom:3px solid #0b0b0d;z-index:2}
+.owd-rail::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:6px;background:repeating-linear-gradient(90deg,#edb544 0 18px,#17171a 18px 36px);opacity:.55}
+.owd-tag{position:absolute;top:34px;font:400 11px/1 "ibm-plex-mono","IBM Plex Mono",ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--owd-m);opacity:.35}
+.owd-l .owd-tag{left:28px}
+.owd-r .owd-tag{right:28px}
+/* placa central con el vernier */
+.owd-mid{position:absolute;left:50%;bottom:14vh;transform:translate(-50%,8px);z-index:3;color:var(--owd-m);background:#17171a;border:2px solid #3a393d;border-radius:8px;padding:16px 22px 14px;opacity:0;transition:opacity .25s,transform .25s}
+.owd.show-mid .owd-mid{opacity:1;transform:translate(-50%,0)}
+.owd.is-open .owd-mid{opacity:0}
+.owd.thud .owd-door{animation:owd-thud .22s ease-out}
+@keyframes owd-thud{0%{translate:0 0}35%{translate:0 2px}70%{translate:0 -1px}100%{translate:0 0}}
+/* el logo enciende como tubo fluorescente */
+.owd.flicker .owd-logo img,.owd.flicker .owd-logo svg{animation:owd-tube .9s steps(1,end) both}
+@keyframes owd-tube{0%,10%{opacity:0}12%{opacity:.1}17%{opacity:0}28%{opacity:.12}33%{opacity:.01}44%{opacity:.14}49%{opacity:.02}60%,100%{opacity:.14}}
+html.owd-lock{overflow:hidden}
+@media (max-width:560px){.owd-door::after{height:110px;top:calc(50% - 55px)}.owd-tag{display:none}.owd-mid{bottom:10vh;padding:12px 16px}}
+@media (prefers-reduced-motion:reduce){.owd-door,.owd-mid{transition:none}.owd.flicker .owd-logo img{animation:none}}
