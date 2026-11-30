@@ -771,7 +771,7 @@ def silla_svg():
 def footer(d):
     """Pie en columnas: marca · sitio · producto (guía y ficha) · legal; abajo © y redes."""
     lang = d["lang"]; f = FOOT_UI[lang]; p = PR.PRODUCTS[0]; slug = p["code"].lower()
-    site = "".join(f'<li><a href="{d[u]}">{d[t]}</a></li>' for k, t, u in NAV) + f'<li><a href="{d["quote_href"]}">{f["quote"]}</a></li>'
+    site = "".join(f'<li><a href="{d[u]}">{d[t]}</a></li>' for k, t, u in NAV) + f'<li><a href="{d["quote_href"]}">{f["quote"]}</a></li>' + '<li><a href="https://taller.ocoteworks.com/" rel="nofollow noopener" data-goatcounter-click="workshop-pie">Workshop</a></li>'
     prod = (f'<li><a href="{PR.url(p, lang)}#instalacion">{f["guide"]}</a></li>'
             f'<li><a href="{p["img_dir"]}/{slug}-ficha-{lang}.pdf" download data-goatcounter-click="ficha-{slug}-{lang}-pie">{f["sheet"]}</a></li>')
     priv = "/es/privacidad/" if lang == "es" else "/privacy/"
@@ -784,8 +784,7 @@ def footer(d):
             f'<nav class="f-col" aria-label="{f["legal"]}"><h2>{f["legal"]}</h2><ul><li><a href="{priv}">{LG.TEXT[lang]["foot_privacy"]}</a></li></ul></nav>'
             f'</div><div class="wrap f-bottom"><span>© 2026 OcoteWorks · {d["foot_meta"]}</span>'
             f'<span><a href="https://www.instagram.com/ocote.works/" rel="me">Instagram</a> · <a href="https://www.behance.net/manuelgf" rel="me">Behance</a> · '
-            f'<a href="https://www.linkedin.com/in/manuelgarflo" rel="me">LinkedIn</a> · '
-            f'<a href="https://taller.ocoteworks.com/" rel="nofollow noopener" data-goatcounter-click="workshop-pie">Workshop</a></span></div></footer>')
+            f'<a href="https://www.linkedin.com/in/manuelgarflo" rel="me">LinkedIn</a></span></div></footer>')
 
 
 def moto_svg():
