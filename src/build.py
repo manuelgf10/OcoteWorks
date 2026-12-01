@@ -771,7 +771,7 @@ def silla_svg():
 def footer(d):
     """Pie en columnas: marca · sitio · producto (guía y ficha) · legal; abajo © y redes."""
     lang = d["lang"]; f = FOOT_UI[lang]; p = PR.PRODUCTS[0]; slug = p["code"].lower()
-    site = "".join(f'<li><a href="{d[u]}">{d[t]}</a></li>' for k, t, u in NAV) + f'<li><a href="{d["quote_href"]}">{f["quote"]}</a></li>' + '<li><a href="https://workshop.ocoteworks.com/" rel="nofollow noopener" data-goatcounter-click="workshop-pie" data-ow-doors>Workshop</a></li>'
+    site = "".join(f'<li><a href="{d[u]}">{d[t]}</a></li>' for k, t, u in NAV) + f'<li><a href="{d["quote_href"]}">{f["quote"]}</a></li>' + '<li><a href="https://workshop.ocoteworks.com/" rel="nofollow noopener" data-goatcounter-click="workshop-pie">Workshop</a></li>'
     prod = (f'<li><a href="{PR.url(p, lang)}#instalacion">{f["guide"]}</a></li>'
             f'<li><a href="{p["img_dir"]}/{slug}-ficha-{lang}.pdf" download data-goatcounter-click="ficha-{slug}-{lang}-pie">{f["sheet"]}</a></li>')
     priv = "/es/privacidad/" if lang == "es" else "/privacy/"
@@ -1083,8 +1083,15 @@ def main():
     p404 = open(os.path.join(SRC, "404.html"), encoding="utf-8").read().replace("{{version}}", version).replace("{{speculation}}", SPECULATION).replace("<html", "<!--\n" + ASCII_LOGO + "\n\n" + "\n".join(HIDDEN["es"]) + "\n\n" + "\n".join(HIDDEN["en"]) + "\n-->\n<html", 1).replace("</body>", '<script src="/assets/motion.js?v=' + MOTION_V + '" defer></script>\n</body>', 1)
     open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(p404)
 
-    # Antesala del taller (privada, sin indexar, fuera del sitemap): ocoteworks.com/taller
-    ptl = open(os.path.join(SRC, "taller.html"), encoding="utf-8").read().replace("{{version}}", version).replace("<html", "<!--\n" + ASCII_LOGO + "\n-->\n<html", 1)
+    # ocoteworks.com/taller: atajo al Workshop (1 dic 2026). La fresa ahora vive en la entrada del Workshop;
+    # la antesala anterior está archivada en src/archive/taller-antesala.html.
+    ptl = ('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Taller · OcoteWorks</title>'
+           '<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#17171a">'
+           '<meta http-equiv="refresh" content="0; url=https://workshop.ocoteworks.com/">'
+           '<link rel="canonical" href="https://workshop.ocoteworks.com/">'
+           '<script>location.replace("https://workshop.ocoteworks.com/")</script>'
+           '<style>html{background:#17171a;color:#f4ead7;font:14px/1.5 ui-monospace,monospace}</style></head>'
+           '<body><p style="padding:24px"><a style="color:#edb544" href="https://workshop.ocoteworks.com/">Entrar al taller →</a></p></body></html>')
     os.makedirs(os.path.join(ROOT, "taller"), exist_ok=True)
     open(os.path.join(ROOT, "taller", "index.html"), "w", encoding="utf-8").write(ptl)
 

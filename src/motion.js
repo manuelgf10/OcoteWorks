@@ -351,7 +351,9 @@ window.owSending = function (msg, quiet) {
 };
 
 /* Puertas del taller (29 nov 2026): al abrir "Workshop" se cierran dos puertas corredizas con el logo opaco
-   y el vernier mide mientras carga taller.ocoteworks.com (allá se vuelven a abrir). */
+   y el vernier mide mientras carga taller.ocoteworks.com (allá se vuelven a abrir).
+   En pausa desde el 1 dic 2026: la entrada al Workshop es la fresa (en el Worker) y las puertas son de salida
+   ("Back to ocoteworks.com"). Este código solo corre si un enlace lleva data-ow-doors; hoy ninguno. */
 (function () {
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.addEventListener("click", function (e) {
