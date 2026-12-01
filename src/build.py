@@ -1083,6 +1083,11 @@ def main():
     p404 = open(os.path.join(SRC, "404.html"), encoding="utf-8").read().replace("{{version}}", version).replace("{{speculation}}", SPECULATION).replace("<html", "<!--\n" + ASCII_LOGO + "\n\n" + "\n".join(HIDDEN["es"]) + "\n\n" + "\n".join(HIDDEN["en"]) + "\n-->\n<html", 1).replace("</body>", '<script src="/assets/motion.js?v=' + MOTION_V + '" defer></script>\n</body>', 1)
     open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8").write(p404)
 
+    # Antesala del taller (privada, sin indexar, fuera del sitemap): ocoteworks.com/taller
+    ptl = open(os.path.join(SRC, "taller.html"), encoding="utf-8").read().replace("{{version}}", version).replace("<html", "<!--\n" + ASCII_LOGO + "\n-->\n<html", 1)
+    os.makedirs(os.path.join(ROOT, "taller"), exist_ok=True)
+    open(os.path.join(ROOT, "taller", "index.html"), "w", encoding="utf-8").write(ptl)
+
     def alt(en, es):
         return (f'<xhtml:link rel="alternate" hreflang="en" href="{en}"/>'
                 f'<xhtml:link rel="alternate" hreflang="es" href="{es}"/>')
